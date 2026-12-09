@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "biathlonresults"
-version = "0.1.1"
+version = "0.2.0"
 description = "Python API wrapper for biathlonresults.com"
 readme = "README.md"
 license = {file = "LICENSE"}
@@ -18,3 +18,14 @@ dependencies = [
 
 [project.urls]
 Homepage = "https://github.com/prtkv/biathlonresults"
+
+[tool.ruff]
+target-version = "py39"  # the oldest Python in the CI matrix
+
+[tool.ruff.lint]
+# keep typing.Optional / Union in signatures while Python 3.9 is supported
+ignore = ["FA100"]
+
+[tool.ruff.format]
+# leave the examples in the README and the notebooks as written
+exclude = ["*.md", "*.ipynb"]

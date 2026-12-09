@@ -1,5 +1,6 @@
 import os
 import re
+import time
 from typing import Any, Optional, Union
 from urllib.parse import urljoin
 
@@ -17,9 +18,7 @@ HEADERS = {
         "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 "
         "(KHTML, like Gecko) Chrome/157.0.0.0 Safari/537.36"
     ),
-    "sec-ch-ua": (
-        '"Not-A.Brand";v="99", "Google Chrome";v="157", "Chromium";v="157"'
-    ),
+    "sec-ch-ua": '"Not-A.Brand";v="99", "Google Chrome";v="157", "Chromium";v="157"',
     "sec-ch-ua-mobile": "?0",
     "sec-ch-ua-platform": '"macOS"',
     "Referer": SITE_URL,
@@ -33,7 +32,7 @@ HEADERS = {
 API_KEY_ENV = "BIATHLONRESULTS_API_KEY"
 _api_key = os.environ.get(API_KEY_ENV)
 
-_SCRIPT_SRC = re.compile(r"""<script[^>]*\ssrc=["']?([^"'\s>]+\.js)""", re.I)
+_SCRIPT_SRC = re.compile(r"""<script[^>]*\ssrc=["']?([^"'\s>]+\.js)""", re.IGNORECASE)
 _API_KEY = re.compile(r"""ApiKey\s*=\s*["']([0-9a-fA-F-]{36})["']""")
 
 ApiResponse = Union[dict[str, Any], list]
@@ -82,6 +81,25 @@ def fetch_api_key() -> Optional[str]:
 
 def organizers() -> ApiResponse:
     return _request("Organizers")
+
+
+def updates() -> ApiResponse:
+    return _request("Updates")
+
+
+def disciplines() -> ApiResponse:
+    """List of race discipline types (Sprint, Pursuit, Individual, etc.)"""
+    return _request("Disciplines")
+
+
+def categories() -> ApiResponse:
+    """List of athlete/competition categories (Men, Women, Junior, Mixed, etc.)"""
+    return _request("Categories")
+
+
+def event_types() -> ApiResponse:
+    """List of event types with associated level (World Cup, Championships, etc.)"""
+    return _request("EventTypes")
 
 
 def seasons() -> ApiResponse:
@@ -183,3 +201,56 @@ def stats(
             "Nat": nat,
         },
     )
+
+
+def stat_items(availability: str = "2") -> ApiResponse:
+    """
+    List of available statistics with the parameters to pass to stats()
+    (StatisticId, StatId, AthleteGender, byAthlete/byNation, naviSeasons, ...)
+    availability: "2" returns the full list used by biathlonresults.com
+    """
+    return _request("StatItems", {"Availability": availability})
+
+
+def reports(race_id: str) -> ApiResponse:
+    """
+    PDF reports of the race (start list, results, analysis, etc.)
+    """
+    return _request("Reports2", {"RaceId": race_id})
+
+
+def session_info(race_id: str) -> ApiResponse:
+    """
+    Session info of a race, with the address and SAS token of its relive blob
+    (Msg is "OK" when the race has one)
+    """
+    return _request(
+        "SessionInfo", {"RaceId": race_id, "_": str(int(time.time() * 1000))}
+    )
+
+
+def live_data(race_id: str) -> str:
+    """
+    The relive blob of a race: its recorded live timing data, as text.
+    "D" + base64 of raw deflate (since 2018/19) or plain JSON (older races):
+    json.loads(zlib.decompress(base64.b64decode(text[1:]), -15).decode("utf-8-sig"))
+    """
+    info = session_info(race_id)
+    if not isinstance(info, dict) or info.get("Msg") != "OK":
+        raise RuntimeError(f"SessionInfo({race_id}) -> {info}")
+
+    full_uri = info["FullUri"]
+    sas_token = info["SASToken"]
+    blob_url = f"{full_uri}?{sas_token}&_={int(time.time() * 1000)}"
+
+    return fetch_blob(blob_url)
+
+
+def fetch_blob(url: str, timeout: int = 120) -> str:
+    """
+    Fetch blob data from a signed URL.
+    """
+    r = requests.get(url, timeout=timeout)
+    r.raise_for_status()
+    # UTF-8 with no charset in its Content-Type, where r.text would guess one
+    return r.content.decode("utf-8")
