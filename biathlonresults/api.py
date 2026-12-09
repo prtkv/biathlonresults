@@ -17,9 +17,7 @@ HEADERS = {
         "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 "
         "(KHTML, like Gecko) Chrome/157.0.0.0 Safari/537.36"
     ),
-    "sec-ch-ua": (
-        '"Not-A.Brand";v="99", "Google Chrome";v="157", "Chromium";v="157"'
-    ),
+    "sec-ch-ua": '"Not-A.Brand";v="99", "Google Chrome";v="157", "Chromium";v="157"',
     "sec-ch-ua-mobile": "?0",
     "sec-ch-ua-platform": '"macOS"',
     "Referer": SITE_URL,
@@ -33,7 +31,7 @@ HEADERS = {
 API_KEY_ENV = "BIATHLONRESULTS_API_KEY"
 _api_key = os.environ.get(API_KEY_ENV)
 
-_SCRIPT_SRC = re.compile(r"""<script[^>]*\ssrc=["']?([^"'\s>]+\.js)""", re.I)
+_SCRIPT_SRC = re.compile(r"""<script[^>]*\ssrc=["']?([^"'\s>]+\.js)""", re.IGNORECASE)
 _API_KEY = re.compile(r"""ApiKey\s*=\s*["']([0-9a-fA-F-]{36})["']""")
 
 ApiResponse = Union[dict[str, Any], list]

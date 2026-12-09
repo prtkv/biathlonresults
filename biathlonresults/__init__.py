@@ -19,19 +19,19 @@ from .api import (
 )
 
 __all__ = [
-    "cups",
-    "cup_results",
+    "all_results",
+    "analytic_results",
     "athletes",
     "cisbios",
-    "all_results",
-    "events",
     "competitions",
-    "results",
-    "stats",
-    "analytic_results",
-    "seasons",
-    "organizers",
     "consts",
+    "cup_results",
+    "cups",
+    "events",
+    "organizers",
+    "results",
+    "seasons",
+    "stats",
 ]
 
 __author__ = "Ilya Porotikov"

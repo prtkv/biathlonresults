@@ -18,3 +18,14 @@ dependencies = [
 
 [project.urls]
 Homepage = "https://github.com/prtkv/biathlonresults"
+
+[tool.ruff]
+target-version = "py39"  # the oldest Python in the CI matrix
+
+[tool.ruff.lint]
+# keep typing.Optional / Union in signatures while Python 3.9 is supported
+ignore = ["FA100"]
+
+[tool.ruff.format]
+# leave the examples in the README and the notebooks as written
+exclude = ["*.md", "*.ipynb"]

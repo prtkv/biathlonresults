@@ -35,7 +35,9 @@ def test_organizers():
 
 
 def test_analytic_results():
-    res = api.analytic_results("BT2425SWRLCP01MXSR", api.consts.AnalysisType.TOTAL_COURSE_TIME)
+    res = api.analytic_results(
+        "BT2425SWRLCP01MXSR", api.consts.AnalysisType.TOTAL_COURSE_TIME
+    )
     assert isinstance(res, dict)
     assert res["Results"][0]["Name"] == "NORWAY"
 
